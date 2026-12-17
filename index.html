@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#b5121b">
+
+<title>Seven 7 Leitor de Espectro</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#edf0f3;
+font-family:Arial,sans-serif;
+color:#20242a;
+}
+header{
+background:linear-gradient(115deg,#171717,#282828);
+border-bottom:5px solid #d71920;
+padding:20px;
+color:white;
+}
+.topo{
+max-width:850px;
+margin:auto;
+display:flex;
+align-items:center;
+justify-content:space-between;
+}
+.marca{
+font-size:30px;
+font-weight:900;
+font-style:italic;
+letter-spacing:-1px;
+}
+.marca span{color:#ed1c24}
+.subtitulo{
+font-size:13px;
+font-weight:bold;
+letter-spacing:1.5px;
+margin-top:4px;
+}
+.versao{
+font-size:12px;
+border:1px solid #777;
+padding:6px 10px;
+border-radius:6px;
+}
+main{
+max-width:850px;
+margin:auto;
+padding:12px;
+}
+.card{
+background:white;
+padding:16px;
+border-radius:12px;
+margin-bottom:12px;
+box-shadow:0 2px 7px #00000012;
+}
+h2{
+font-size:16px;
+border-left:4px solid #d71920;
+padding-left:9px;
+margin:0 0 15px;
+}
+label{
+display:block;
+font-size:13px;
+font-weight:bold;
+margin:10px 0 5px;
+}
+input,select,textarea{
+width:100%;
+padding:12px;
+border:1px solid #ccd1d7;
+border-radius:7px;
+font-size:16px;
+background:white;
+color:#222;
+}
+textarea{
+min-height:115px;
+resize:vertical;
+font-family:Arial,sans-serif;
+}
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+}
+button{
+width:100%;
+background:#c9161d;
+color:white;
+padding:14px;
+border:none;
+border-radius:8px;
+font-size:15px;
+font-weight:bold;
+cursor:pointer;
+margin-top:12px;
+}
+button:active{background:#8d1016}
+.preto{background:#222}
+canvas{
+display:block;
+max-width:100%;
+height:auto;
+margin:12px auto;
+border-radius:6px;
+}
+canvas[hidden]{display:none}
+.foto{
+background:#f6f7f9;
+border:1px dashed #bcc3ca;
+border-radius:8px;
+padding:10px;
+text-align:center;
+}
+.info{
+font-size:12px;
+color:#626973;
+line-height:1.5;
+}
+table{
+width:100%;
+border-collapse:collapse;
+font-size:14px;
+}
+th{
+background:#222;
+color:white;
+padding:10px;
+}
+td{
+padding:11px;
+text-align:center;
+border-bottom:1px solid #ddd;
+}
+tr:nth-child(even){background:#f5f6f7}
+.destaque{
+color:#c9161d;
+font-weight:bold;
+}
+.aviso{
+background:#fff7e4;
+padding:12px;
+border-radius:7px;
+font-size:13px;
+line-height:1.5;
+margin-top:12px;
+}
+footer{
+text-align:center;
+font-size:11px;
+color:#666;
+padding:15px;
+}
+@media(max-width:420px){
+main{padding:8px}
+.card{padding:13px}
+.marca{font-size:26px}
+.subtitulo{font-size:11px}
+}
+@media print{
+body{background:white}
+button,input[type=file],.controles{display:none}
+.card{box-shadow:none;break-inside:avoid}
+header{
+print-color-adjust:exact;
+-webkit-print-color-adjust:exact;
+}
+textarea{border:none}
+canvas{max-height:350px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="topo">
+<div>
+<div class="marca">SEVEN <span>7</span></div>
+<div class="subtitulo">LEITOR DE ESPECTRO</div>
+</div>
+<div class="versao">V 1.0</div>
+</div>
+</header>
+
+<main>
+
+<section class="card">
+<h2>01 — Identificação</h2>
+
+<label>Equipamento</label>
+<input id="equipamento"
+placeholder="Ex.: Ventilador industrial">
+
+<div class="grid">
+<div>
+<label>Rotação (RPM)</label>
+<input id="rpm" type="number"
+min="1" placeholder="Ex.: 1800">
+</div>
+
+<div>
+<label>Instrumento</label>
+<select id="instrumento">
+<option>Vibscanner</option>
+<option>CSI</option>
+<option>Outro</option>
+</select>
+</div>
+</div>
+
+<div class="grid">
+<div>
+<label>Direção</label>
+<select id="direcao">
+<option>Horizontal</option>
+<option>Vertical</option>
+<option>Axial</option>
+</select>
+</div>
+
+<div>
+<label>Medição</label>
+<select id="medicao">
+<option>Velocidade (mm/s)</option>
+<option>Aceleração (g)</option>
+<option>Deslocamento (µm)</option>
+</select>
+</div>
+</div>
+
+<label>Ponto de medição</label>
+<input placeholder="Ex.: Mancal lado acoplado">
+
+<label>Data</label>
+<input type="date" id="data">
+
+</section>
+
+<section class="card">
+<h2>02 — Espectro original</h2>
+
+<div class="foto">
+<input type="file" id="arquivo" accept="image/*">
+
+<p class="info" id="mensagem">
+Selecione uma fotografia do espectro.
+</p>
+
+<canvas id="original" hidden></canvas>
+</div>
+
+</section>
+
+<section class="card">
+<h2>03 — Espectro com realce visual</h2>
+
+<div class="controles">
+<label>Contraste</label>
+<input type="range" id="contraste"
+min="50" max="250" value="125">
+
+<label>Brilho</label>
+<input type="range" id="brilho"
+min="50" max="180" value="105">
+</div>
+
+<canvas id="limpo" hidden></canvas>
+
+<p class="info">
+O realce preserva a geometria da fotografia.
+A leitura dos valores deve ser conferida
+no espectro original.
+</p>
+</section>
+
+<section class="card">
+<h2>04 — Frequências de referência</h2>
+
+<button onclick="calcular()">
+CALCULAR FREQUÊNCIAS
+</button>
+
+<p class="info" id="status"></p>
+
+<table>
+<thead>
+<tr>
+<th>Ordem</th>
+<th>Hz</th>
+<th>CPM</th>
+</tr>
+</thead>
+<tbody id="resultado"></tbody>
+</table>
+
+<div class="aviso">
+Frequências teóricas calculadas pela rotação.
+Os picos presentes na fotografia ainda não
+são identificados automaticamente.
+</div>
+
+</section>
+
+<section class="card">
+<h2>05 — Diagnóstico técnico</h2>
+
+<label>Picos identificados</label>
+<textarea placeholder="Informe as frequências e amplitudes observadas..."></textarea>
+
+<label>Diagnóstico</label>
+<textarea placeholder="Registre as hipóteses de falha e as evidências..."></textarea>
+
+<label>Recomendação técnica</label>
+<textarea placeholder="Informe as verificações recomendadas..."></textarea>
+</section>
+
+<section class="card">
+<h2>06 — Resumo para o cliente</h2>
+
+<textarea placeholder="Descreva a condição do equipamento de forma objetiva..."></textarea>
+
+<button class="preto" onclick="imprimir()">
+GERAR RELATÓRIO PDF
+</button>
+</section>
+
+</main>
+
+<footer>
+Desenvolvido pela Seven Balanceamentos IND.
+<br><br>
+Seven 7 Leitor de Espectro — Versão 1.0
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const hoje = new Date();
+
+$('data').value =
+hoje.getFullYear() + '-' +
+String(hoje.getMonth()+1).padStart(2,'0') + '-' +
+String(hoje.getDate()).padStart(2,'0');
+
+const original = $('original');
+const limpo = $('limpo');
+
+$('arquivo').addEventListener('change', function(){
+
+const arquivo = this.files[0];
+
+if(!arquivo) return;
+
+original.hidden = true;
+limpo.hidden = true;
+
+$('mensagem').textContent = 'Carregando fotografia...';
+
+const imagem = new Image();
+const endereco = URL.createObjectURL(arquivo);
+
+imagem.onload = function(){
+
+const escala = Math.min(
+1,
+3000 / Math.max(imagem.width, imagem.height)
+);
+
+original.width = Math.round(imagem.width * escala);
+original.height = Math.round(imagem.height * escala);
+
+limpo.width = original.width;
+limpo.height = original.height;
+
+original.getContext('2d').drawImage(
+imagem,0,0,original.width,original.height
+);
+
+original.hidden = false;
+limpo.hidden = false;
+
+$('mensagem').textContent = 'Fotografia carregada.';
+
+realcar();
+
+URL.revokeObjectURL(endereco);
+};
+
+imagem.onerror = function(){
+$('mensagem').textContent =
+'Não foi possível abrir a imagem. Tente JPG ou PNG.';
+URL.revokeObjectURL(endereco);
+};
+
+imagem.src = endereco;
+
+});
+
+function realcar(){
+
+if(original.hidden) return;
+
+const contexto = limpo.getContext('2d');
+
+contexto.filter =
+'contrast(' + $('contraste').value + '%) ' +
+'brightness(' + $('brilho').value + '%)';
+
+contexto.drawImage(original,0,0);
+
+contexto.filter = 'none';
+}
+
+$('contraste').addEventListener('input',realcar);
+$('brilho').addEventListener('input',realcar);
+
+$('rpm').addEventListener('input',function(){
+$('resultado').innerHTML = '';
+$('status').textContent = '';
+});
+
+function calcular(){
+
+const rpm = Number($('rpm').value);
+
+if(!Number.isFinite(rpm) || rpm <= 0){
+
+$('status').textContent =
+'Informe uma rotação válida.';
+
+return;
+}
+
+const frequencia = rpm / 60;
+const ordens = [0.5,1,2,3,4,5,6,7,8,9,10];
+
+let tabela = '';
+
+ordens.forEach(function(ordem){
+
+const hz = frequencia * ordem;
+const cpm = rpm * ordem;
+
+tabela += '<tr>';
+
+tabela += '<td class="destaque">' +
+ordem.toLocaleString('pt-BR') + '×</td>';
+
+tabela += '<td>' +
+hz.toLocaleString('pt-BR',{
+minimumFractionDigits:2,
+maximumFractionDigits:2
+}) + '</td>';
+
+tabela += '<td>' +
+cpm.toLocaleString('pt-BR') + '</td>';
+
+tabela += '</tr>';
+
+});
+
+$('resultado').innerHTML = tabela;
+
+$('status').textContent =
+'Frequência de rotação: ' +
+frequencia.toFixed(2).replace('.',',') + ' Hz';
+
+}
+
+function imprimir(){
+
+document.querySelectorAll('textarea').forEach(
+function(campo){
+campo.style.height = 'auto';
+campo.style.height = campo.scrollHeight + 10 + 'px';
+});
+
+window.print();
+}
+</script>
+
+</body>
+</html>
