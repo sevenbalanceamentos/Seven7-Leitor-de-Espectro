@@ -16,23 +16,27 @@ async function load(el,k){
  const box=by(k+'photo'),copy=box.closest('.pair').querySelectorAll('.frame')[1]
  invalidate(k)
  const img=new Image(),url=URL.createObjectURL(file)
- pics[k]=img;box.textContent='Abrindo…';copy.textContent='Aguardando foto'
+ // Mantenha a URL ativa enquanto a foto puder ser aberta na janela de recorte.
+ if(pics[k]?.objectUrl)URL.revokeObjectURL(pics[k].objectUrl)
+ img.objectUrl=url;pics[k]=img;box.textContent='Abrindo…';copy.textContent='Aguardando foto'
  try{
  img.src=url;await img.decode();if(pics[k]!==img)return
  img.alt='Foto '+k;img.style.cursor='crosshair';box.replaceChildren(img)
  const tip=document.createElement('button');tip.textContent='Recortar gráfico'
  copy.replaceChildren(tip)
  tip.onclick=()=>{
+ if(pics[k]!==img)return
  const dialog=document.createElement('dialog'),view=img.cloneNode(),msg=document.createElement('p'),cancel=document.createElement('button')
  dialog.style.cssText='width:96vw;max-width:1000px;border:none;border-radius:12px'
- view.style.cssText='display:block;max-width:100%;max-height:65vh;margin:auto;cursor:crosshair'
+ view.style.cssText='display:block;width:auto;height:auto;max-width:100%;max-height:65vh;margin:auto;cursor:crosshair;touch-action:manipulation'
  msg.textContent='Toque no canto superior esquerdo do gráfico, incluindo as escalas.'
  cancel.textContent='Fechar';cancel.onclick=()=>dialog.close()
  dialog.onclose=()=>dialog.remove()
  dialog.append(msg,view,cancel);document.body.append(dialog);dialog.showModal()
  let start
  view.onclick=e=>{
- const b=view.getBoundingClientRect(),x=Math.round((e.clientX-b.left)*img.naturalWidth/b.width),y=Math.round((e.clientY-b.top)*img.naturalHeight/b.height)
+ if(!view.complete||!view.naturalWidth)return
+ const b=view.getBoundingClientRect(),x=Math.max(0,Math.min(img.naturalWidth,Math.round((e.clientX-b.left)*img.naturalWidth/b.width))),y=Math.max(0,Math.min(img.naturalHeight,Math.round((e.clientY-b.top)*img.naturalHeight/b.height)))
  if(!start){start=[x,y];msg.textContent='Agora toque no canto inferior direito.';return}
  const [a,t]=start,w=x-a,h=y-t
  if(w<30||h<30){msg.textContent='Selecione mais abaixo e à direita.';return}
@@ -42,7 +46,10 @@ async function load(el,k){
  }
  }
  img.onclick=tip.onclick
- }catch{delete pics[k];box.textContent='Use uma foto JPG ou PNG.'}finally{URL.revokeObjectURL(url)}
+ }catch{
+ URL.revokeObjectURL(url)
+ if(pics[k]===img){delete pics[k];box.textContent='Use uma foto JPG ou PNG.';copy.textContent='Aguardando foto'}
+ }
 }
 async function notice(id){
  const status=by(id),geral=id==='statusG',version=rev
